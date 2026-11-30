@@ -1,6 +1,4 @@
-Paste this as `README.md`. Put the two images in `assets/` as `banner.jpg` and `icon.jpg` first, or the pictures at the top will be broken.
 
-````markdown
 <p align="center">
   <img src="assets/banner.jpg" alt="Noted — tiered conversation memory for Claude Code" width="100%">
 </p>
@@ -66,4 +64,4 @@ git clone https://github.com/tahaenasraoui-debug/noted.git ~/.claude/skills/note
 ## License
 
 MIT — [tahaenasraoui-debug](https://github.com/tahaenasraoui-debug)
-````
+
