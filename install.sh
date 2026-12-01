@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Error: python3 is required to install Noted." >&2
+  exit 1
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="$HOME/.claude/skills/noted"
+CLAUDE_DIR="$HOME/.claude"
+TARGET_DIR="$CLAUDE_DIR/skills/noted"
 
 if [ "$SCRIPT_DIR" != "$TARGET_DIR" ]; then
   mkdir -p "$TARGET_DIR/scripts"
@@ -13,6 +19,7 @@ chmod +x "$TARGET_DIR/scripts/log_session.py"
 
 python3 - << 'PYEOF'
 import json
+import sys
 from pathlib import Path
 
 settings_path = Path.home() / ".claude" / "settings.json"
@@ -20,9 +27,17 @@ settings_path.parent.mkdir(parents=True, exist_ok=True)
 
 if settings_path.exists():
     raw = settings_path.read_text(encoding="utf-8").strip()
-    data = json.loads(raw) if raw else {}
+    try:
+        data = json.loads(raw) if raw else {}
+    except json.JSONDecodeError as exc:
+        print(f"Error: invalid JSON in {settings_path}: {exc}", file=sys.stderr)
+        sys.exit(1)
 else:
     data = {}
+
+if not isinstance(data, dict):
+    print(f"Error: expected JSON object in {settings_path}", file=sys.stderr)
+    sys.exit(1)
 
 hook_cmd = "python3 ~/.claude/skills/noted/scripts/log_session.py"
 hooks = data.setdefault("hooks", {})
@@ -53,8 +68,9 @@ else:
     print("SessionEnd hook already registered in ~/.claude/settings.json")
 PYEOF
 
-CLAUDE_MD="$HOME/.claude/CLAUDE.md"
+CLAUDE_MD="$CLAUDE_DIR/CLAUDE.md"
 RULE='- Whenever I ask about something from a past chat, earlier decision, or personal preference, use the `noted` skill (Index -> Summary -> Transcript) before guessing.'
+mkdir -p "$CLAUDE_DIR"
 touch "$CLAUDE_MD"
 if ! grep -Fq 'use the `noted` skill' "$CLAUDE_MD"; then
   printf '\n%s\n' "$RULE" >> "$CLAUDE_MD"
