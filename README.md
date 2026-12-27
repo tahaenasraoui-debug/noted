@@ -8,6 +8,9 @@
 
 # Noted
 
+[![CI](https://github.com/tahaenasraoui-debug/noted/actions/workflows/ci.yml/badge.svg)](https://github.com/tahaenasraoui-debug/noted/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Tiered conversation memory skill and session archiver for **Claude Code**.
 
 Instead of stuffing entire past conversations into context, Noted indexes every session on exit and follows a strict 3-tier lookup whenever you ask about past chats:
@@ -55,6 +58,19 @@ git clone https://github.com/tahaenasraoui-debug/noted.git ~/.claude/skills/note
 python3 scripts/log_session.py --input path/to/session.jsonl --session-id a1b2c3d4 --no-llm
 python3 scripts/log_session.py --input path/to/session.jsonl --dry-run --no-llm
 ```
+
+Sessions with fewer than 15 characters of your own text are skipped. Use `--output-dir <folder>` or the `NOTED_DIR` environment variable to store the archive somewhere other than `~/.claude/noted`.
+
+## Privacy
+
+- Transcripts are saved as plain, unencrypted text in `~/.claude/noted/`. If you pasted a password or key into a chat, it is in there too.
+- To write a summary, Noted sends the conversation to Claude Haiku through your own `claude` CLI. Long conversations are shortened first. The manual command with `--no-llm` sends nothing.
+
+## Uninstall
+
+1. In `~/.claude/settings.json`, remove the `SessionEnd` hook that runs `log_session.py`.
+2. In `~/.claude/CLAUDE.md`, remove the line that mentions the `noted` skill.
+3. Delete `~/.claude/skills/noted`. Your archive in `~/.claude/noted` stays until you delete it yourself.
 
 ## Development & Verification
 
